@@ -29,6 +29,10 @@ export interface ExamAppointment {
   centerId: {
     _id: string;
     name: string;
+    shortCode?: string;
+    address?: string;
+    city?: string;
+    state?: string;
     code?: string;
     location?: string;
   };

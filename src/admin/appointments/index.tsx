@@ -1112,6 +1112,11 @@ const ExamAppointmentsPage = () => {
                 }`.trim(),
               ) || appt.coordinatorId.email
             : "—";
+          const centerLocation =
+            appt.centerId?.location ||
+            [appt.centerId?.address, appt.centerId?.city, appt.centerId?.state]
+              .filter(Boolean)
+              .join(", ");
 
           return (
             <div className="flex flex-col h-full bg-white">
@@ -1163,13 +1168,13 @@ const ExamAppointmentsPage = () => {
                       {appt.sessionId?.name ? ` · ${appt.sessionId.name}` : ""}
                     </span>
                   </div>
-                  {appt.centerId?.location && (
+                  {centerLocation && (
                     <div className="flex justify-between gap-4 py-2.5 border-b border-[#F1F5F9] text-[13px]">
                       <span className="text-[#64748B] font-medium shrink-0">
                         Location
                       </span>
                       <span className="text-[#1E293B] font-medium text-right break-words">
-                        {appt.centerId.location}
+                        {centerLocation}
                       </span>
                     </div>
                   )}
