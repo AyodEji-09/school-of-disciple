@@ -21,7 +21,7 @@ export type FaqCategory = {
 export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: "overview",
-    title: "Overview & General Policy",
+    title: "RCCGNA School of Disciples (SOD): Overview & General Policy",
     shortTitle: "Overview",
   },
   {
@@ -41,7 +41,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   },
   {
     id: "exams-grading",
-    title: "Examinations, Grading & Academic Standards",
+    title: "Examinations, Grading, & Academic Standards",
     shortTitle: "Exams & Grading",
   },
   {
@@ -52,13 +52,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [
-  // 1. Overview & General Policy
+  // 1. RCCGNA School of Disciples (SOD): Overview & General Policy
   {
     id: "overview-what-is-sod",
     categoryId: "overview",
     question: "What is the School of Disciples (SOD)?",
     paragraphs: [
-      "SOD is an impartation training program established on January 25, 1985, by General Overseer Pastor E.A. Adeboye and Pastor Folu Adeboye to train workers and ministers to become effective disciples and deploy them to parishes worldwide.",
+      "SOD is an impartation training program established on January 25, 1985, by General Overseer, Pastor E.A. Adeboye, to train workers and ministers to become effective Disciples of Jesus Christ.",
     ],
   },
   {
@@ -74,10 +74,17 @@ export const FAQ_ITEMS: FaqItem[] = [
     categoryId: "overview",
     question: "What is the standard duration of the SOD academic year?",
     paragraphs: [
-      "The academic year runs for 10 months, from July 1st to April 30th of the following year.",
+      "The academic year runs for 10 months, from January to October/November.",
     ],
   },
-  // TODO: Restore "Are online classes permitted..." FAQ once the incomplete answer in SOD FAQ Update.docx is confirmed.
+  {
+    id: "overview-online-classes",
+    categoryId: "overview",
+    question: "Are live, instructor-led online classes available?",
+    paragraphs: [
+      "Yes, synchronous (live, instructor-led) online classes are approved in selected situations to aid student learning. While not the standard format for all courses, live virtual sessions may be offered or approved on a case-by-case basis.",
+    ],
+  },
 
   // 2. Student & Center Registration Process
   {
@@ -86,8 +93,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     question:
       "We want to start a new SOD center for our church. How do we begin?",
     paragraphs: [
-      "First, talk to the pastor in charge of your church's zone to connect you with the SOD zonal coordinator for your zone. Then the SOD zonal/provincial/regional coordinator should write an email of intent to the SOD directorate informing us of your intention to begin a new center.",
-      "The email should include the name of the new SOD center coordinator and the assistant coordinator, and their contact information (including email and phone number), and complete the Centers Registration Form to register this new center on the website.",
+      "First, talk to the pastor in charge of your church’s zone to connect you with the SOD zonal coordinator for your zone. Then the SOD zonal/provincial/regional coordinator should write an email of intent to the SOD directorate informing us of your intention to begin a new center. The email should include the name of the new SOD center coordinator and the assistant coordinator, and their contact information. In addition, you must complete the Centers Registration Form to register this new center on the website.",
     ],
     links: [
       {
@@ -121,16 +127,15 @@ export const FAQ_ITEMS: FaqItem[] = [
     categoryId: "registration",
     question: "How are Student Registration Numbers generated?",
     paragraphs: [
-      "Only the RCCGNA SOD Central Office can generate registration numbers for students. The registration number is automatically generated once the student fully completes the registration form on the website.",
+      "Only the RCCGNA SOD Central Office can generate registration numbers for students. The registration number is automatically generated once the students fully complete the registration form on the website.",
     ],
   },
   {
     id: "registration-deadline",
     categoryId: "registration",
-    question:
-      "What is the deadline for student registration and MFRG submission?",
+    question: "When does student registration begin?",
     paragraphs: [
-      "The deadline for student registration for the 2026/2027 academic year is 11:59 PM on September 30, 2026.",
+      "Registration for each school year begins on November 1 of the year before and ends on February 28th of the school year.",
     ],
   },
   {
@@ -139,7 +144,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     question:
       "Can new students join an SOD class after the session has started?",
     paragraphs: [
-      "No late additions are permitted after a class has made significant progress (up to Year 3). Also, no new registrations will be accepted after the registration deadline of 11:59 PM on September 30, 2026.",
+      "No late additions are permitted after a class has made significant progress (up to Year 3). Also, no new registrations will be accepted after the registration deadline of 11:59 PM on February 28.",
       "Students unable to keep up with the class pace must withdraw and re-enroll the following academic year.",
     ],
   },
@@ -168,7 +173,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     categoryId: "costs-manuals",
     question: "How much is the non-refundable registration fee for SOD?",
     paragraphs: [
-      "The one-time non-refundable registration fee is $20.00. Students are required to pay $20 (plus credit card processing fees) at the time of registration.",
+      "The one-time non-refundable registration fee is $20.00. Students will be required to pay $20 (plus credit card processing fees) at the time of registration.",
     ],
   },
   {
@@ -176,7 +181,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     categoryId: "costs-manuals",
     question: "What is the total fee for the SOD program?",
     paragraphs: [
-      "The total fee for the SOD program is $345. This fee covers registration, class manuals, tuition, and graduation fees. Once a student pays the $20 registration fee at the time of registration, the student then makes the balance payment of $325 to their center coordinator. The coordinator then remits the payment of all students in their center to the RCCGNA1 SOD Directorate.",
+      "The total fee for the SOD program is $345. This fee covers registration, class manuals, tuition, and graduation fees. Once a student pays the $20 registration fee at registration, they then make the balance payment of $325 to their center coordinator. The coordinator then remits the payment of all students in their center to the RCCGNA1 SOD Directorate.",
     ],
   },
   {
@@ -198,14 +203,15 @@ export const FAQ_ITEMS: FaqItem[] = [
     ],
   },
 
-  // 5. Examinations, Grading & Academic Standards
+  // 5. Examinations, Grading, & Academic Standards
   {
     id: "exams-scheduling",
     categoryId: "exams-grading",
     question: "How is an exam scheduled?",
     paragraphs: [
-      "Exams are currently scheduled on Appointy using the scheduling link below.",
-      "Please note that due to the school's cohort system, all students must take and pass an exam before the next exam can be scheduled. You can schedule an exam multiple times to accommodate your students'/center's schedule, though no two exams can be scheduled on the same day.",
+      "Exams are currently scheduled on Appointy. Here is the link to schedule exams.",
+      "We are working to migrate the calendar to the website, and you can begin scheduling exams there soon.",
+      "Please note that due to the school's cohort system, all students must take and pass an exam before the next exam can be scheduled. You can schedule an exam multiple times to accommodate your students’/center’s schedule. No two exams can be scheduled on the same day.",
     ],
     links: [
       {
@@ -305,6 +311,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: "When and where does the SOD graduation take place?",
     paragraphs: [
       "Graduation takes place during the Annual Convention of RCCGNA in Dallas/Redemption Camp, Texas, typically held in June. SOD graduation is usually held on Thursday along with the Bible college graduation and ordination.",
+      "Graduation gowns must be collected by center coordinators before graduation and handed out to students.",
     ],
   },
   {
