@@ -252,14 +252,16 @@ const ExamAppointmentsPage = () => {
     [inspectId, appointments],
   );
 
-  // Group appointments chronologically by YYYY-MM-DD
+  // Group appointments by YYYY-MM-DD (latest first)
   const appointmentsByDate = useMemo(() => {
     const groups = new Map<string, ExamAppointment[]>();
-    const sorted = [...appointments].sort(
-      (a, b) =>
-        new Date(a.scheduledDate).getTime() -
-        new Date(b.scheduledDate).getTime(),
-    );
+    const sorted = [...appointments].sort((a, b) => {
+      const diff =
+        new Date(b.scheduledDate).getTime() -
+        new Date(a.scheduledDate).getTime();
+      if (diff !== 0) return diff;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
     for (const appt of sorted) {
       const key = moment(appt.scheduledDate).format("YYYY-MM-DD");
       const list = groups.get(key) ?? [];
@@ -270,7 +272,9 @@ const ExamAppointmentsPage = () => {
   }, [appointments]);
 
   const agendaGroups = useMemo(() => {
-    const entries = Array.from(appointmentsByDate.entries());
+    const entries = Array.from(appointmentsByDate.entries()).sort((a, b) =>
+      b[0].localeCompare(a[0]),
+    );
     if (focusedDate) {
       return entries.filter(([dateKey]) => dateKey === focusedDate);
     }
