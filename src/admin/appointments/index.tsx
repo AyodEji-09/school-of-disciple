@@ -107,6 +107,7 @@ const ExamAppointmentsPage = () => {
   const user = useAppSelector(selectUser);
   const isAdmin = user?.type === "admin" || user?.type === "super";
   const isCoordinator = user?.type === "coordinator";
+  const canSchedule = isCoordinator || isAdmin;
 
   const [viewMode, setViewMode] = useState<"agenda" | "week" | "month">(
     "agenda",
@@ -123,8 +124,9 @@ const ExamAppointmentsPage = () => {
   // Detail Drawer
   const [inspectId, setInspectId] = useState<string | null>(null);
 
-  // Create Modal (Coordinator)
+  // Create Modal (Coordinator & Admin)
   const [createOpen, setCreateOpen] = useState(false);
+  const [formCenterId, setFormCenterId] = useState<string>("");
   const [formSessionId, setFormSessionId] = useState<string>("");
   const [formYearId, setFormYearId] = useState<string>("");
   const [formDate, setFormDate] = useState<string>(getEstTomorrowStr());
@@ -186,6 +188,14 @@ const ExamAppointmentsPage = () => {
       ...centersList.map((c) => ({ value: c._id, label: c.name })),
     ],
     [centersList],
+  );
+  const modalCenterOptions = useMemo(
+    () => centersList.map((c) => ({ value: c._id, label: c.name })),
+    [centersList],
+  );
+  const selectedFormCenter = useMemo(
+    () => centersList.find((c) => c._id === formCenterId) ?? null,
+    [centersList, formCenterId],
   );
 
   // Appointments Query & Summary
@@ -321,6 +331,7 @@ const ExamAppointmentsPage = () => {
       sessions.find((s) => s.isCurrent)?._id ||
       sessions[0]?._id ||
       "";
+    setFormCenterId(isAdmin ? selectedCenterId : "");
     setFormSessionId(defaultSession);
     setFormYearId("");
     const chosenDate =
@@ -337,6 +348,10 @@ const ExamAppointmentsPage = () => {
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isAdmin && !formCenterId) {
+      toast.error("Please select a center");
+      return;
+    }
     if (!formYearId) {
       toast.error("Please select an academic year");
       return;
@@ -352,14 +367,17 @@ const ExamAppointmentsPage = () => {
 
     try {
       const scheduledDate = combineEstDateAndTimeToIso(formDate, formTime);
-      await createAppointment({
+      const res = await createAppointment({
+        centerId: isAdmin ? formCenterId : undefined,
         sessionId: formSessionId || undefined,
         yearId: formYearId,
         scheduledDate,
         description: formDescription.trim(),
       }).unwrap();
       toast.success(
-        "Exam appointment scheduled! The administrator has been notified.",
+        isAdmin
+          ? res?.message || "Exam appointment scheduled and confirmed!"
+          : "Exam appointment scheduled! The administrator has been notified.",
       );
       setCreateOpen(false);
     } catch (error) {
@@ -657,11 +675,11 @@ const ExamAppointmentsPage = () => {
               textColor="neutral.500"
               sx={{ mt: 0.5 }}
             >
-              {isCoordinator
-                ? "Pick a date and time slot to schedule your next exam."
+              {canSchedule
+                ? "Pick a date and time slot to schedule an exam appointment."
                 : "Adjust your filters or pick another date in the calendar."}
             </Typography>
-            {isCoordinator && (
+            {canSchedule && (
               <Button
                 onClick={() => handleOpenCreate(focusedDate || undefined)}
                 startDecorator={<AddIcon />}
@@ -712,7 +730,7 @@ const ExamAppointmentsPage = () => {
             {weekDays.map((day) => {
               const dayEvents = appointmentsByDate.get(day.dateStr) ?? [];
               const isToday = day.dateStr === todayStr;
-              const canBook = isCoordinator && day.dateStr >= todayStr;
+              const canBook = canSchedule && day.dateStr >= todayStr;
 
               return (
                 <div
@@ -846,7 +864,7 @@ const ExamAppointmentsPage = () => {
                     >
                       {cell.dayNum}
                     </span>
-                    {isCoordinator && cell.dateStr >= todayStr && (
+                    {canSchedule && cell.dateStr >= todayStr && (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -960,7 +978,7 @@ const ExamAppointmentsPage = () => {
 
           <div className="flex items-center gap-2">
             {renderViewSwitcher()}
-            {isCoordinator && (
+            {canSchedule && (
               <Button
                 size="sm"
                 startDecorator={<AddIcon />}
@@ -1297,7 +1315,7 @@ const ExamAppointmentsPage = () => {
         })()}
       </Drawer>
 
-      {/* Schedule Exam Modal (Coordinator) */}
+      {/* Schedule Exam Modal (Coordinator & Admin) */}
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
@@ -1323,6 +1341,40 @@ const ExamAppointmentsPage = () => {
           <DialogContent>
             <form onSubmit={handleCreateSubmit}>
               <Stack gap={2.5} sx={{ mt: 1.5 }}>
+                {isAdmin && (
+                  <FormControl required>
+                    <FormLabel sx={{ color: "#475569", fontWeight: 500 }}>
+                      Center
+                    </FormLabel>
+                    <SearchableSelect
+                      size="md"
+                      options={modalCenterOptions}
+                      value={formCenterId}
+                      onChange={setFormCenterId}
+                      placeholder="Select a center..."
+                    />
+                    {selectedFormCenter && (
+                      <Typography
+                        level="body-xs"
+                        sx={{ mt: 0.75, color: "#64748B" }}
+                      >
+                        {selectedFormCenter.manager &&
+                        typeof selectedFormCenter.manager === "object"
+                          ? `Assigned coordinator: ${
+                              capitalizeWords(
+                                `${selectedFormCenter.manager.firstName || ""} ${
+                                  selectedFormCenter.manager.lastName || ""
+                                }`.trim(),
+                              ) || selectedFormCenter.manager.email
+                            } (will be notified automatically)`
+                          : selectedFormCenter.manager
+                            ? "Assigned coordinator will be notified automatically."
+                            : "No coordinator assigned to this center yet — appointment will still be scheduled and confirmed."}
+                      </Typography>
+                    )}
+                  </FormControl>
+                )}
+
                 <Stack direction={{ xs: "column", sm: "row" }} gap={2}>
                   <FormControl required sx={{ flex: 1 }}>
                     <FormLabel sx={{ color: "#475569", fontWeight: 500 }}>
@@ -1370,30 +1422,13 @@ const ExamAppointmentsPage = () => {
                   </FormControl>
                 </Stack>
 
-                <div className="flex items-start gap-2.5 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-xs text-[#1E3A8A]">
+                <div className="flex items-center gap-2 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2 text-xs text-[#1E3A8A]">
                   <InfoOutlinedIcon
-                    sx={{ fontSize: 16, color: "#001EC5", mt: "1px", flexShrink: 0 }}
+                    sx={{ fontSize: 16, color: "#001EC5", flexShrink: 0 }}
                   />
-                  <div className="space-y-1 leading-relaxed">
-                    <div className="font-semibold text-[#001F54]">
-                      Scheduling Reminder
-                    </div>
-                    <ul className="m-0 pl-4 space-y-0.5 list-disc">
-                      <li>
-                        All exam times are scheduled in{" "}
-                        <strong>Eastern Time (EST)</strong>.
-                      </li>
-                      <li>
-                        Centers are limited to <strong>one exam per day</strong>{" "}
-                        and exams cannot be written on the same day lectures
-                        conclude.
-                      </li>
-                      <li>
-                        Exams must follow sequential order (YR1 → YR2 → YR3 →
-                        Theory 1 → … → YR10) after students pass the prior exam.
-                      </li>
-                    </ul>
-                  </div>
+                  <span>
+                    All exam times are scheduled in Eastern Time (EST).
+                  </span>
                 </div>
 
                 <FormControl required>
@@ -1438,7 +1473,7 @@ const ExamAppointmentsPage = () => {
                     loading={isCreating}
                     sx={{ bgcolor: "#001EC5", "&:hover": { bgcolor: "#00189E" } }}
                   >
-                    Confirm Appointment
+                    {isAdmin ? "Schedule & Confirm" : "Confirm Appointment"}
                   </Button>
                 </Stack>
               </Stack>

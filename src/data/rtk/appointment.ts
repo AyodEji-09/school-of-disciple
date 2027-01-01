@@ -19,13 +19,13 @@ export interface AppointmentHistoryItem {
 
 export interface ExamAppointment {
   _id: string;
-  coordinatorId: {
+  coordinatorId?: {
     _id: string;
     firstName?: string;
     lastName?: string;
     email?: string;
     phone?: string;
-  };
+  } | null;
   centerId: {
     _id: string;
     name: string;
@@ -143,6 +143,7 @@ export const appointmentApi = createApi({
     createAppointment: builder.mutation<
       ApiResponseN<ExamAppointment>,
       {
+        centerId?: string;
         sessionId?: string;
         yearId: string;
         description: string;
