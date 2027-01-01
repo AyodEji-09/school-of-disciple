@@ -26,6 +26,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import AddIcon from "@mui/icons-material/Add";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import moment from "moment";
@@ -52,6 +53,15 @@ import {
 import { APPOINTMENT_STATUS, resolveStatus } from "../../utils/status";
 import { capitalizeWords, handleError } from "../../utils";
 import AppointyDateTimePicker from "./AppointyDateTimePicker";
+import {
+  combineEstDateAndTimeToIso,
+  formatEstDateKey,
+  formatEstDateTime,
+  formatEstTime,
+  getEstTodayStr,
+  getEstTomorrowStr,
+  splitIsoToEstDateAndTime,
+} from "./estTime";
 
 const STATUS_STYLE: Record<
   AppointmentStatus,
@@ -85,37 +95,9 @@ const STATUS_STYLE: Record<
 
 const WEEKDAYS_LONG = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-const splitIsoToDateAndTime = (iso?: string | null) => {
-  if (!iso) {
-    return {
-      date: moment().add(1, "days").format("YYYY-MM-DD"),
-      time: "10:00",
-    };
-  }
-  const m = moment(iso);
-  if (!m.isValid()) {
-    return {
-      date: moment().add(1, "days").format("YYYY-MM-DD"),
-      time: "10:00",
-    };
-  }
-  return {
-    date: m.format("YYYY-MM-DD"),
-    time: m.format("HH:mm"),
-  };
-};
-
-const combineDateAndTimeToIso = (dateStr: string, timeStr: string) => {
-  const combined = moment(
-    `${dateStr} ${timeStr || "09:00"}`,
-    "YYYY-MM-DD HH:mm",
-  );
-  return combined.toISOString();
-};
-
 const formatRelativeDayBadge = (dateStr: string) => {
-  const today = moment().format("YYYY-MM-DD");
-  const tomorrow = moment().add(1, "days").format("YYYY-MM-DD");
+  const today = getEstTodayStr();
+  const tomorrow = getEstTomorrowStr();
   if (dateStr === today) return "Today";
   if (dateStr === tomorrow) return "Tomorrow";
   return null;
@@ -145,9 +127,7 @@ const ExamAppointmentsPage = () => {
   const [createOpen, setCreateOpen] = useState(false);
   const [formSessionId, setFormSessionId] = useState<string>("");
   const [formYearId, setFormYearId] = useState<string>("");
-  const [formDate, setFormDate] = useState<string>(
-    moment().add(1, "days").format("YYYY-MM-DD"),
-  );
+  const [formDate, setFormDate] = useState<string>(getEstTomorrowStr());
   const [formTime, setFormTime] = useState<string>("10:00");
   const [formDescription, setFormDescription] = useState<string>("");
 
@@ -263,7 +243,8 @@ const ExamAppointmentsPage = () => {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
     for (const appt of sorted) {
-      const key = moment(appt.scheduledDate).format("YYYY-MM-DD");
+      const key = formatEstDateKey(appt.scheduledDate);
+      if (!key) continue;
       const list = groups.get(key) ?? [];
       list.push(appt);
       groups.set(key, list);
@@ -316,7 +297,7 @@ const ExamAppointmentsPage = () => {
     { value: "cancelled", label: "Cancelled", count: summary.cancelled, dot: "#DC2626" },
   ];
 
-  const todayStr = moment().format("YYYY-MM-DD");
+  const todayStr = getEstTodayStr();
 
   const handleStepPeriod = (dir: -1 | 1) => {
     if (viewMode === "week") {
@@ -327,10 +308,10 @@ const ExamAppointmentsPage = () => {
   };
 
   const handleToday = () => {
-    const now = moment();
-    setAnchorDate(now);
+    const estToday = getEstTodayStr();
+    setAnchorDate(moment(estToday, "YYYY-MM-DD"));
     if (viewMode === "agenda") {
-      setFocusedDate(now.format("YYYY-MM-DD"));
+      setFocusedDate(estToday);
     }
   };
 
@@ -347,7 +328,7 @@ const ExamAppointmentsPage = () => {
         ? prefillDate
         : focusedDate && focusedDate >= todayStr
           ? focusedDate
-          : moment().add(1, "days").format("YYYY-MM-DD");
+          : getEstTomorrowStr();
     setFormDate(chosenDate);
     setFormTime("10:00");
     setFormDescription("");
@@ -370,7 +351,7 @@ const ExamAppointmentsPage = () => {
     }
 
     try {
-      const scheduledDate = combineDateAndTimeToIso(formDate, formTime);
+      const scheduledDate = combineEstDateAndTimeToIso(formDate, formTime);
       await createAppointment({
         sessionId: formSessionId || undefined,
         yearId: formYearId,
@@ -407,7 +388,7 @@ const ExamAppointmentsPage = () => {
     e?: React.MouseEvent,
   ) => {
     e?.stopPropagation();
-    const { date, time } = splitIsoToDateAndTime(appt.scheduledDate);
+    const { date, time } = splitIsoToEstDateAndTime(appt.scheduledDate);
     setRescheduleTarget(appt);
     setRescheduleDate(date);
     setRescheduleTime(time);
@@ -423,7 +404,7 @@ const ExamAppointmentsPage = () => {
     }
 
     try {
-      const scheduledDate = combineDateAndTimeToIso(
+      const scheduledDate = combineEstDateAndTimeToIso(
         rescheduleDate,
         rescheduleTime,
       );
@@ -521,8 +502,8 @@ const ExamAppointmentsPage = () => {
             className="h-2 w-2 rounded-full shrink-0"
             style={{ backgroundColor: palette.dot }}
           />
-          <span className="text-[13px] font-semibold text-[#001F54] tabular-nums w-[68px] shrink-0">
-            {moment(appt.scheduledDate).format("h:mm A")}
+          <span className="text-[12.5px] font-semibold text-[#001F54] tabular-nums w-[96px] shrink-0 whitespace-nowrap">
+            {formatEstTime(appt.scheduledDate, true)}
           </span>
           <div className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-[#001F54] truncate">
@@ -779,7 +760,7 @@ const ExamAppointmentsPage = () => {
                               style={{ backgroundColor: palette.dot }}
                             />
                             <span>
-                              {moment(ev.scheduledDate).format("h:mm A")}
+                              {formatEstTime(ev.scheduledDate, true)}
                             </span>
                           </div>
                           <div className="text-xs font-semibold mt-0.5 truncate text-[#001F54]">
@@ -899,7 +880,7 @@ const ExamAppointmentsPage = () => {
                           }}
                           className="w-full text-left truncate rounded border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums cursor-pointer hover:opacity-90"
                         >
-                          {moment(ev.scheduledDate).format("h:mm A")}{" "}
+                          {formatEstTime(ev.scheduledDate)}{" "}
                           {isAdmin
                             ? `· ${ev.centerId?.name || ""}`
                             : `· ${ev.yearId?.name || ""}`}
@@ -1147,16 +1128,19 @@ const ExamAppointmentsPage = () => {
                   <span className="flex items-center gap-2 text-[13px] font-medium text-[#334155]">
                     <AccessTimeIcon sx={{ fontSize: 16, color: "#64748B" }} />
                     <span>
-                      {moment(appt.scheduledDate).format("ddd, MMM D, YYYY")}
+                      {moment(
+                        formatEstDateKey(appt.scheduledDate),
+                        "YYYY-MM-DD",
+                      ).format("ddd, MMM D, YYYY")}
                     </span>
                   </span>
                   <div>
                     <div className="text-sm font-semibold text-[#001F54] tabular-nums whitespace-nowrap">
-                      {moment(appt.scheduledDate).format("h:mm A")}
+                      {formatEstTime(appt.scheduledDate, true)}
                     </div>
                     {appt.previousDate && (
                       <span className="block text-[11px] text-[#64748B] line-through text-right tabular-nums">
-                        {moment(appt.previousDate).format("MMM D · h:mm A")}
+                        {formatEstDateTime(appt.previousDate)}
                       </span>
                     )}
                   </div>
@@ -1265,7 +1249,7 @@ const ExamAppointmentsPage = () => {
                             )}
                           </div>
                           <span className="text-[#64748B] shrink-0 tabular-nums">
-                            {moment(item.timestamp).format("MMM D, h:mm A")}
+                            {formatEstDateTime(item.timestamp)}
                           </span>
                         </div>
                       ))}
@@ -1386,9 +1370,35 @@ const ExamAppointmentsPage = () => {
                   </FormControl>
                 </Stack>
 
+                <div className="flex items-start gap-2.5 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-xs text-[#1E3A8A]">
+                  <InfoOutlinedIcon
+                    sx={{ fontSize: 16, color: "#001EC5", mt: "1px", flexShrink: 0 }}
+                  />
+                  <div className="space-y-1 leading-relaxed">
+                    <div className="font-semibold text-[#001F54]">
+                      Scheduling Reminder
+                    </div>
+                    <ul className="m-0 pl-4 space-y-0.5 list-disc">
+                      <li>
+                        All exam times are scheduled in{" "}
+                        <strong>Eastern Time (EST)</strong>.
+                      </li>
+                      <li>
+                        Centers are limited to <strong>one exam per day</strong>{" "}
+                        and exams cannot be written on the same day lectures
+                        conclude.
+                      </li>
+                      <li>
+                        Exams must follow sequential order (YR1 → YR2 → YR3 →
+                        Theory 1 → … → YR10) after students pass the prior exam.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
                 <FormControl required>
                   <FormLabel sx={{ color: "#475569", fontWeight: 500 }}>
-                    Date &amp; Time Slot
+                    Date &amp; Time Slot (EST)
                   </FormLabel>
                   <AppointyDateTimePicker
                     date={formDate}
@@ -1497,11 +1507,11 @@ const ExamAppointmentsPage = () => {
 
               <div className="flex flex-wrap items-center justify-between gap-2.5 px-6 py-3.5 border-t border-[#E5E7EB] bg-[#F8FAFC]">
                 <span className="text-xs text-[#475569] tabular-nums">
-                  {moment(rescheduleTarget.scheduledDate).format("MMM D, h:mm A")}{" "}
+                  {formatEstDateTime(rescheduleTarget.scheduledDate)}{" "}
                   →{" "}
                   <strong className="text-[#001F54]">
                     {rescheduleDate
-                      ? `${moment(rescheduleDate, "YYYY-MM-DD").format("MMM D")}, ${moment(rescheduleTime, "HH:mm").format("h:mm A")}`
+                      ? `${moment(rescheduleDate, "YYYY-MM-DD").format("MMM D")}, ${moment(rescheduleTime, "HH:mm").format("h:mm A")} EST`
                       : "Pick a slot"}
                   </strong>
                 </span>
@@ -1565,7 +1575,9 @@ const ExamAppointmentsPage = () => {
                     {cancelTarget.centerId?.name} · {cancelTarget.yearId?.name}
                   </span>
                   <span className="text-xs text-[#475569] tabular-nums text-right">
-                    {moment(cancelTarget.scheduledDate).format("MMM D, YYYY · h:mm A")}
+                    {formatEstDateTime(cancelTarget.scheduledDate, {
+                      year: true,
+                    })}
                   </span>
                 </div>
 

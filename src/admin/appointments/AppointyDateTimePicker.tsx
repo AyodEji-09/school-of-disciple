@@ -3,6 +3,7 @@ import { IconButton, Input } from "@mui/joy";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import moment from "moment";
+import { getEstTodayStr } from "./estTime";
 
 interface AppointyDateTimePickerProps {
   date: string;
@@ -39,7 +40,7 @@ const AppointyDateTimePicker = ({
   time,
   onDateChange,
   onTimeChange,
-  minDate = moment().format("YYYY-MM-DD"),
+  minDate = getEstTodayStr(),
 }: AppointyDateTimePickerProps) => {
   const [viewMonth, setViewMonth] = useState(() =>
     moment(date || minDate, "YYYY-MM-DD").startOf("month"),
@@ -65,7 +66,7 @@ const AppointyDateTimePicker = ({
     return cells;
   }, [viewMonth]);
 
-  const todayStr = moment().format("YYYY-MM-DD");
+  const todayStr = getEstTodayStr();
   const canGoPrev = viewMonth
     .clone()
     .subtract(1, "month")
@@ -146,10 +147,15 @@ const AppointyDateTimePicker = ({
 
       <div className="flex flex-col justify-between gap-3 py-1">
         <div>
-          <div className="text-[12.5px] font-semibold text-[#001F54] mb-2">
-            {date
-              ? moment(date, "YYYY-MM-DD").format("ddd, MMM D")
-              : "Available Times"}
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-[12.5px] font-semibold text-[#001F54]">
+              {date
+                ? moment(date, "YYYY-MM-DD").format("ddd, MMM D")
+                : "Available Times"}
+            </span>
+            <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#EEF2FF] text-[#001EC5] border border-[#C7D2FE]">
+              EST
+            </span>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             {TIME_SLOTS.filter((slot) => !slot.endsWith(":30")).map((slot) => {
@@ -172,12 +178,22 @@ const AppointyDateTimePicker = ({
           </div>
         </div>
 
-        <Input
-          size="sm"
-          type="time"
-          value={time}
-          onChange={(e) => onTimeChange(e.target.value)}
-        />
+        <div className="flex flex-col gap-1">
+          <Input
+            size="sm"
+            type="time"
+            value={time}
+            onChange={(e) => onTimeChange(e.target.value)}
+            endDecorator={
+              <span className="text-[11px] font-semibold text-[#64748B]">
+                EST
+              </span>
+            }
+          />
+          <span className="text-[11px] text-[#64748B]">
+            All appointment times are saved in Eastern Time (EST).
+          </span>
+        </div>
       </div>
     </div>
   );
