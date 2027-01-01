@@ -66,7 +66,7 @@ const SearchableSelect = ({
       ]}
       slotProps={{
         listbox: {
-          sx: { maxHeight: 280 },
+          sx: { maxHeight: 280, zIndex: 1500 },
         },
       }}
     />
