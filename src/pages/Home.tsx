@@ -38,7 +38,7 @@ const Home = () => {
       <Hero
         preTitle="Welcome to"
         title="RCCG The Americas-1 School of Disciples"
-        subtitle="Our mission is to nurture and develop future leaders who are grounded in biblical truth, filled with the Holy Spirit, and committed to serving their communities with excellence and compassion."
+        subtitle="Nurturing and developing future leaders who are grounded in biblical truth, filled with the Holy Spirit, and committed to serving their communities with excellence and compassion."
       />
       <section className="bg-[#121921] p-8">
         <div className="max-w-2xl mx-auto">
